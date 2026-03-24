@@ -894,6 +894,13 @@ Displays agenda entries matching ALL criteria (AND logic)."
       "c" #'claude-code-run
       "t" #'claude-code-transient)
 
+;; Keep epdfinfo in a stable location that survives Emacs upgrades
+(after! pdf-info
+  (setq pdf-info-epdfinfo-program
+        (expand-file-name "~/.local/bin/epdfinfo"))
+  (unless (file-executable-p pdf-info-epdfinfo-program)
+    (pdf-tools-install t t t)))
+
 ;; accept completion from copilot and fallback to company
 (use-package! copilot
   :hook (git-commit-mode . copilot-mode)
