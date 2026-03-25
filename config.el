@@ -587,7 +587,12 @@ Displays agenda entries matching ALL criteria (AND logic)."
                               "#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :quote:\n")
            :immediate-finish t
            :unnarrowed t)
-
+          ("g" "gtd" plain
+           "%?"
+           :if-new (file+head "gtd/${slug}.org"
+                              "#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :gtd:\n")
+           :immediate-finish t
+           :unnarrowed t)
           ("c" "catb" plain
            "%?"
            :if-new (file+head "catb/${slug}.org"
@@ -1077,8 +1082,17 @@ Version: 2015-12-08 2023-04-07"
   (setq linear-emacs-org-file-path (expand-file-name "gtd/linear.org" org-directory))
 
   ;; Configure async behavior (linear-emacs now uses async-first architecture)
-  (setq linear-emacs-async-default t)       ; Use async API calls by default (non-blocking)
-  (setq linear-emacs-progress-messages t)   ; Show progress during long operations
+  (setq linear-emacs-async-default t       ; Use async API calls by default (non-blocking)
+        linear-emacs-progress-messages t   ; Show progress during long operations
+        linear-emacs-issues-state-mapping
+        '(("Todo" . "TODO")
+          ("In Progress" . "IN-PROGRESS")
+          ("In Review" . "IN-REVIEW")
+          ("Backlog" . "BACKLOG")
+          ("Blocked" . "BLOCKED")
+          ("Done" . "DONE")
+          ("Canceled" . "CANCELED")))
+
   ;; Improved synchronization function that only updates the changed issue
   (defun my/linear-sync-single-issue-at-point ()
     "Sync only the current issue at point to Linear API."
@@ -1087,7 +1101,7 @@ Version: 2015-12-08 2023-04-07"
       ;; Move to the beginning of the current heading
       (org-back-to-heading t)
       ;; Check if this is a Linear issue heading
-      (when (looking-at "^\\*\\*\\* \\(TODO\\|IN-PROGRESS\\|IN-REVIEW\\|BACKLOG\\|BLOCKED\\|DONE\\)")
+      (when (looking-at (concat "^\\*\\*\\* \\(" (linear-emacs--get-todo-states-pattern) "\\|NEXT\\|CANCELED\\)"))
         (let ((todo-state (match-string 1))
               (issue-id nil)
               (issue-identifier nil)
@@ -1114,20 +1128,8 @@ Version: 2015-12-08 2023-04-07"
 
           ;; If we found an issue ID, state, and team ID, update the Linear API
           (when (and issue-id issue-identifier team-id)
-            ;; Map org TODO state to Linear state using the package's mapping system
-            ;; This respects the linear-emacs-issues-state-mapping customization
-            ;; Map org TODO state to Linear state
-            (let ((linear-emacs-state (cond
-                                       ((string= todo-state "TODO") "Todo")
-                                       ((string= todo-state "IN-PROGRESS") "In Progress")
-                                       ((string= todo-state "IN-REVIEW") "In Review")
-                                       ((string= todo-state "BACKLOG") "Backlog")
-                                       ((string= todo-state "BLOCKED") "Blocked")
-                                       ((string= todo-state "DONE") "Done")
-                                       ((string= todo-state "CANCELED") "Canceled")
-                                       ;; Non-Linear states - don't sync to Linear
-                                       ((member todo-state '("NEXT")) nil)
-                                       (t nil))))
+            ;; Map org TODO state to Linear state via linear-emacs-issues-state-mapping
+            (let ((linear-emacs-state (linear-emacs--map-org-state-to-linear todo-state)))
               (when linear-emacs-state
                 (linear-emacs--update-issue-state-async issue-id linear-emacs-state team-id))))))))
 
