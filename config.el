@@ -976,34 +976,35 @@ Version: 2015-12-08 2023-04-07"
     (delete-region (region-beginning) (region-end)))
   (insert-register ?1 t))
 
+;; Prevent file-templates from inserting "# Document Title" in emacs-everywhere buffers.
+;; The advice runs BEFORE +file-templates-check-h (on doom-switch-buffer-hook),
+;; which fires when the file is opened — before emacs-everywhere-init-hooks.
+(defadvice! my/inhibit-file-templates-in-emacs-everywhere-a ()
+  :before #'+file-templates-check-h
+  (when (and buffer-file-name
+             (string-match-p "emacs-everywhere" buffer-file-name))
+    (setq-local +file-templates-inhibit t)))
+
 ;; Emacs Everywhere Configuration
 (after! emacs-everywhere
-  ;; Set the default major mode to markdown-mode
   (setq emacs-everywhere-major-mode-function 'markdown-mode)
-  
-  ;; Store emacs-everywhere messages in ProtonDrive
-  (setq emacs-everywhere-file-dir 
+
+  (setq emacs-everywhere-file-dir
         (expand-file-name "~/Nextcloud/orgmode/emacs-everywhere-msgs/"))
-  
-  ;; Custom filename function to add .md extension
+
   (defun my/emacs-everywhere-markdown-filename (app-info)
     "Generate a markdown filename for emacs-everywhere."
     (concat "emacs-everywhere-"
             (format-time-string "%Y%m%d-%H%M%S-" (current-time))
             (emacs-everywhere-app-class app-info)
             ".md"))
-  
-  ;; Use custom filename function for markdown files
+
   (setq emacs-everywhere-filename-function #'my/emacs-everywhere-markdown-filename)
 
-  ;; Optionally add hooks for specific adjustments when Emacs Everywhere activates
   (add-hook 'emacs-everywhere-init-hooks
             (lambda ()
-              ;; Enable visual-line-mode for better text wrapping
               (visual-line-mode)
-              ;; Disable line numbers for cleaner interface
               (display-line-numbers-mode -1)
-              ;; Optionally center the buffer contents
               (centered-cursor-mode))))
 
 
