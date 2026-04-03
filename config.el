@@ -992,6 +992,12 @@ Version: 2015-12-08 2023-04-07"
   (setq emacs-everywhere-file-dir
         (expand-file-name "~/Nextcloud/orgmode/emacs-everywhere-msgs/"))
 
+  ;; Recompute file-patterns using the new directory; the defcustom bakes
+  ;; patterns at load time with the old temporary-file-directory default.
+  (setq emacs-everywhere-file-patterns
+        (let ((default-directory emacs-everywhere-file-dir))
+          (list (concat "^" (regexp-quote (file-truename "emacs-everywhere-"))))))
+
   (defun my/emacs-everywhere-markdown-filename (app-info)
     "Generate a markdown filename for emacs-everywhere."
     (concat "emacs-everywhere-"
