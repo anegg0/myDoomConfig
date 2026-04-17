@@ -291,7 +291,7 @@ and disables the table of contents."
       ;; Return the filename
       outfile)))
 
-(setq org-directory "~/Nextcloud/orgmode" )
+(setq org-directory "~/Nextcloud/orgmode")
 
 (require 'org)
 (after! org
@@ -534,7 +534,8 @@ Displays agenda entries matching ALL criteria (AND logic)."
   (defun jethro/org-archive-done-tasks ()
     "Archive all done tasks."
     (interactive)
-    (org-map-entries 'org-archive-subtree "/DONE" 'file))
+    (org-map-entries 'org-archive-subtree "/DONE" 'file)
+    (org-map-entries 'org-archive-subtree "/CANCELED" 'file))
   )
 
 ;;; =========================================================================
