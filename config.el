@@ -1573,3 +1573,124 @@ to load the new symbol and emoji fonts."
   ) ;; Close (after! tramp block
 
 (setq delete-by-moving-to-trash "~/.Trash/" )
+
+;;; =========================================================================
+;;; CHAFA IMAGE PREVIEW (TTY ONLY)
+;;; =========================================================================
+;; In mosh/TTY sessions, Emacs's built-in image-mode errors with
+;; "Display does not support images" before any find-file hook can clean
+;; up after it. To avoid that race, we pre-empt image-mode via
+;; auto-mode-alist: image files are routed to a dispatch function that
+;; enters `gy/chafa-image-mode' in TTY (which renders via chafa) or
+;; delegates to the normal `image-mode' in GUI frames.
+
+(defgroup gy/chafa nil
+  "Inline image preview in TTY Emacs via chafa."
+  :group 'convenience
+  :prefix "gy/chafa-")
+
+(defcustom gy/chafa-executable "chafa"
+  "Path to the chafa binary."
+  :type 'string
+  :group 'gy/chafa)
+
+(defcustom gy/chafa-extra-args
+  '("--format=symbols" "--colors=256" "--symbols=block")
+  "Extra CLI arguments passed to chafa.
+256 colors is mosh-safe; block symbols are reliable across terminfos."
+  :type '(repeat string)
+  :group 'gy/chafa)
+
+(defcustom gy/chafa-enable t
+  "Master toggle for chafa image preview."
+  :type 'boolean
+  :group 'gy/chafa)
+
+(defvar gy/chafa-image-extensions
+  '("png" "jpg" "jpeg" "gif" "bmp" "tiff" "tif" "webp")
+  "File extensions routed through `gy/chafa-image-file-dispatch'.")
+
+(defun gy/chafa--size-args ()
+  "Return a --size=WxH list sized to the selected window, with a small margin."
+  (let ((w (max 20 (- (window-width) 2)))
+        (h (max 10 (- (window-height) 2))))
+    (list (format "--size=%dx%d" w h))))
+
+(defun gy/chafa--render (file)
+  "Render FILE via chafa into the current buffer.
+Decodes chafa's UTF-8 output and converts ANSI SGR escapes to Emacs faces
+so the result actually shows colored block art rather than literal
+escape sequences. On non-zero exit, replaces the buffer with a one-line
+failure message."
+  (require 'ansi-color)
+  (set-buffer-multibyte t)
+  (let* ((inhibit-read-only t)
+         (coding-system-for-read 'utf-8-unix)
+         (args (append gy/chafa-extra-args (gy/chafa--size-args) (list file)))
+         (start (point))
+         (exit (apply #'call-process gy/chafa-executable nil t nil args)))
+    (if (not (eq exit 0))
+        (progn (erase-buffer)
+               (insert (format "chafa failed to render %s (exit %s)\n" file exit)))
+      (ansi-color-apply-on-region start (point)))))
+
+(define-derived-mode gy/chafa-image-mode special-mode "Chafa-Image"
+  "Major mode that renders the visited image file as chafa ANSI art.
+Entered via `gy/chafa-image-file-dispatch' for image extensions in TTY
+frames. Press `g' to re-render after a window resize."
+  (let ((file buffer-file-name)
+        (inhibit-read-only t))
+    (cond
+     ((or (null file) (not (file-readable-p file)))
+      nil)
+     ((not (executable-find gy/chafa-executable))
+      (erase-buffer)
+      (insert "chafa not found on PATH; install with: sudo apt install chafa\n"))
+     (t
+      (erase-buffer)
+      (gy/chafa--render file)
+      (goto-char (point-min))
+      (setq-local revert-buffer-function
+                  (lambda (&rest _)
+                    (let ((inhibit-read-only t))
+                      (erase-buffer)
+                      (gy/chafa--render file)
+                      (goto-char (point-min)))))))))
+
+(defun gy/chafa-image-file-dispatch ()
+  "Route image files: `gy/chafa-image-mode' in TTY, `image-mode' in GUI.
+Installed in `auto-mode-alist' for image extensions so the choice is made
+at file-open time, pre-empting the built-in image-mode entry."
+  (if (and (not (display-graphic-p)) gy/chafa-enable)
+      (gy/chafa-image-mode)
+    (image-mode)))
+
+;; Prepend to auto-mode-alist so our dispatcher wins over any existing
+;; entry (e.g. the one added by auto-image-file-mode) that maps the same
+;; extension to image-mode directly.
+(dolist (ext gy/chafa-image-extensions)
+  (add-to-list 'auto-mode-alist
+               (cons (concat "\\." (regexp-quote ext) "\\'")
+                     #'gy/chafa-image-file-dispatch)))
+
+(defun gy/chafa-preview-file (file)
+  "Prompt for an image FILE and render it in a dedicated *chafa* buffer.
+When invoked from dired, defaults to the file at point."
+  (interactive
+   (list (if (derived-mode-p 'dired-mode)
+             (dired-get-file-for-visit)
+           (read-file-name "Preview image: "))))
+  (unless (executable-find gy/chafa-executable)
+    (user-error "chafa not found; install with: sudo apt install chafa"))
+  (let ((buf (get-buffer-create "*chafa*")))
+    (with-current-buffer buf
+      (let ((inhibit-read-only t))
+        (erase-buffer)
+        (gy/chafa--render (expand-file-name file))
+        (goto-char (point-min))
+        (setq buffer-read-only t)))
+    (pop-to-buffer buf)))
+
+(map! :leader
+      :desc "chafa preview image"
+      "o i" #'gy/chafa-preview-file)
