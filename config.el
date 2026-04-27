@@ -906,6 +906,15 @@ Displays agenda entries matching ALL criteria (AND logic)."
   (unless (file-executable-p pdf-info-epdfinfo-program)
     (pdf-tools-install t t t)))
 
+;; Ensure vterm-module.so is compiled (rebuilt after `doom sync --rebuild')
+(after! vterm
+  (setq vterm-always-compile-module t)
+  (let ((module-file (expand-file-name
+                      (concat "vterm-module" module-file-suffix)
+                      (file-name-directory (locate-library "vterm")))))
+    (unless (file-exists-p module-file)
+      (vterm-module-compile))))
+
 ;; accept completion from copilot and fallback to company
 (use-package! copilot
   :hook (git-commit-mode . copilot-mode)
