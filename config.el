@@ -961,6 +961,17 @@ Displays agenda entries matching ALL criteria (AND logic)."
               ("C-TAB" . 'copilot-accept-completion-by-word)
               ("<tab>" . 'copilot-accept-completion-by-word)))
 
+;; Silence the benign org-element cache warning:
+;;   "Unregistered buffer modifications detected (N != M). Resetting."
+;; The cache resets itself successfully and parsing keeps working. The trigger
+;; is a buffer modification that bypasses `after-change-functions' (e.g.
+;; `auto-save-visited-mode' interacting with `require-final-newline' or
+;; `ws-butler', `accent-menu' delete-char during after-change). `add-to-list'
+;; (vs `setq') preserves the copilot suppression set above.
+(require 'warnings)
+(add-to-list 'warning-suppress-types '(org-element org-element-cache))
+(add-to-list 'warning-suppress-log-types '(org-element org-element-cache))
+
 ;; Disable dired-omit-mode globally
 (remove-hook 'dired-mode-hook 'dired-omit-mode)
 
