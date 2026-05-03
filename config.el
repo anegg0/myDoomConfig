@@ -422,9 +422,39 @@ and disables the table of contents."
           (org-agenda-tag-filter-preset `(,(concat "+" tag))))
       (org-todo-list nil)))
 
+  (defvar my/org-sorted-todo-mode-map
+    (let ((map (make-sparse-keymap)))
+      (define-key map (kbd "<tab>")     #'outline-toggle-children)
+      (define-key map (kbd "TAB")       #'outline-toggle-children)
+      (define-key map (kbd "<backtab>") #'outline-cycle-buffer)
+      map)
+    "Keymap for `my/org-sorted-todo-mode'.")
+
+  (when (featurep 'evil)
+    ;; Required so the keymap wins over evil-collection's motion/normal
+    ;; bindings on `org-agenda-mode-map' (notably <tab> → org-agenda-goto).
+    (evil-make-overriding-map my/org-sorted-todo-mode-map 'motion)
+    (evil-make-overriding-map my/org-sorted-todo-mode-map 'normal))
+
+  (define-minor-mode my/org-sorted-todo-mode
+    "Buffer-local mode enabling collapsible sections in `my/org-sorted-todo-list'."
+    :keymap my/org-sorted-todo-mode-map)
+
+  (defun my/org-agenda-enable-block-folding ()
+    "Make sorted-TODO agenda block headers collapsible.
+Activates `outline-minor-mode' with the section names produced by
+`my/org-sorted-todo-list' as headings. <TAB> on a header toggles
+that section; <backtab> (S-TAB) cycles visibility of all sections."
+    (setq-local outline-regexp
+                "^\\(?:TODO\\|NEXT\\|IN-PROGRESS\\|IN-REVIEW\\|BACKLOG\\|BLOCKED\\)$")
+    (setq-local outline-level (lambda () 1))
+    (outline-minor-mode 1)
+    (my/org-sorted-todo-mode 1))
+
   (defun my/org-sorted-todo-list ()
     "Display TODO list sorted: TODO first, NEXT second, IN-PROGRESS third,
-remaining states (IN-REVIEW, BACKLOG, BLOCKED) split equally."
+remaining states (IN-REVIEW, BACKLOG, BLOCKED) split equally.
+Section headers are collapsible; press <backtab> to cycle visibility."
     (interactive)
     (let* ((remaining-states '("IN-REVIEW" "BACKLOG" "BLOCKED"))
            (state-counts
@@ -449,7 +479,10 @@ remaining states (IN-REVIEW, BACKLOG, BLOCKED) split equally."
                      `(todo ,state
                        ((org-agenda-overriding-header ,(concat state "\n"))
                         (org-agenda-max-entries ,per-state))))
-                   remaining-states))))))
+                   remaining-states)))))
+           (org-agenda-finalize-hook
+            (cons #'my/org-agenda-enable-block-folding
+                  org-agenda-finalize-hook)))
       (when (fboundp 'my/run-linear-emacs-list-issues-before-todo)
         (my/run-linear-emacs-list-issues-before-todo))
       (org-agenda nil "Z")))
