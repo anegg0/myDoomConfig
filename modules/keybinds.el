@@ -41,8 +41,8 @@
       "4" #'insert-register)
 
 (map! :leader
-      :desc "org-id-get-create"
-      "5" #'org-id-get-create)
+      :desc "orgmode header collapse/expand"
+      "5" #'outline-toggle-children)
 
 (map! :leader
       :desc "consult-org-agenda"
