@@ -88,7 +88,6 @@ Note that it integrates with:
 - `my/org-export-html-and-open`: Export to HTML and open in browser (SPC 7)
 - `my/org-export-pdf-and-open`: Export to PDF and open viewer (SPC e p)
 - `my/org-todo-list-all-by-tag`: Display all TODO states filtered by tag
-- `my/auto-save-org-files-on-todo-change`: Auto-save linear.org and inbox.org on TODO changes
 
 ### ORGROAM
 - **ProtonDrive Sync**: Database and notes stored in cloud-synced ProtonDrive folder
@@ -111,7 +110,7 @@ Note that it integrates with:
 - **Auth-source API Storage**: `my/linear-load-api-key-from-auth-source` loads API key securely from .authinfo
 - **Single-issue Sync**: `my/linear-sync-single-issue-at-point` updates only the changed issue to minimize API calls
 - **Toggle Auto-sync**: `my/toggle-linear-auto-sync` controls whether Linear updates before todo list display
-- **Auto-save on State Change**: Hooks automatically save linear.org and inbox.org when TODO states change
+- **Buffer-aware Refresh**: Linear refreshes happen through the live `linear.org` buffer; user edits are preserved and the modtime warning cannot occur.
 - **Custom Leader Keys**:
   - SPC l s: Sync all Linear issues
   - SPC l t: Toggle auto-sync
@@ -125,7 +124,6 @@ Note that it integrates with:
 - `my/toggle-linear-auto-sync`: Toggle automatic Linear sync before todo list
 - `my/run-linear-emacs-list-issues-before-todo`: Run Linear sync before org-todo-list
 - `my/enable-linear-org-sync`: Auto-enable sync when linear.org is opened
-- `my/auto-save-org-files-on-todo-change`: Auto-save linear.org and inbox.org on TODO state changes
 - `my/magit-submodule-update-init-recursive`: Run git submodule update (SPC 6)
 - `my/magit-checkout-advice`: Invalidate projectile cache after git checkout
 
@@ -161,7 +159,6 @@ All custom functions in this configuration use the `my/` prefix for easy identif
 - **`my/toggle-linear-auto-sync`**: Toggle automatic Linear sync before todo list
 - **`my/run-linear-emacs-list-issues-before-todo`**: Run Linear sync before org-todo-list
 - **`my/enable-linear-org-sync`**: Auto-enable sync when linear.org is opened
-- **`my/auto-save-org-files-on-todo-change`**: Auto-save linear.org and inbox.org on TODO state changes
 
 #### Editor Functions
 - **`my/toggle-accent-menu-buffer`**: Toggle accent menu in current buffer only
