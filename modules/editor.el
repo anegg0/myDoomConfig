@@ -189,7 +189,11 @@
   (defadvice! my/claude-code-run-guard (&rest _)
     :before #'claude-code-run
     (unless (projectile-project-root)
-      (user-error "Not in a project — open a file inside a git repo first"))))
+      (user-error "Not in a project — open a file inside a git repo first")))
+  ;; Derived mode doesn't inherit vterm-mode's evil state — without this the
+  ;; buffer starts in normal state and evil's echo-area indicator overwrites
+  ;; Claude's bottom toolbar.
+  (set-evil-initial-state! 'claude-code-vterm-mode 'emacs))
 
 (map! :leader
       :prefix ("A" . "claude-code")
