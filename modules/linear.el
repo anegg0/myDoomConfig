@@ -125,7 +125,6 @@ The Linear issues will update in the background while the todo list displays."
     "Enable Linear-org synchronization when linear.org is opened."
     (when (and buffer-file-name
                (string-match-p "linear\\.org$" buffer-file-name))
-      (auto-revert-mode 1)
       (when (fboundp 'linear-emacs-enable-org-sync)
         (linear-emacs-enable-org-sync)
         (message "Linear-org synchronization enabled for this buffer"))))
@@ -140,19 +139,6 @@ The Linear issues will update in the background while the todo list displays."
                          (string-match-p "linear\\.org$" buffer-file-name)
                          (fboundp 'linear-emacs-sync-org-to-linear))
                 (linear-emacs-sync-org-to-linear))))
-
-  ;; Auto-save linear.org and inbox.org when todo state changes
-  (defun my/auto-save-org-files-on-todo-change ()
-    "Automatically save linear.org and inbox.org when todo states change."
-    (when (and buffer-file-name
-               (or (string-match-p "linear\\.org$" buffer-file-name)
-                   (string-match-p "inbox\\.org$" buffer-file-name)))
-      ;; Acknowledge external file changes from async Linear sync to prevent
-      ;; "has changed since visited or saved" prompt
-      (unless (verify-visited-file-modtime)
-        (set-visited-file-modtime))
-      (save-buffer)
-      (message "Auto-saved %s after todo state change" (file-name-nondirectory buffer-file-name))))
 
   ;; Add convenient keybinding for manually syncing all issues
   (map! :leader
