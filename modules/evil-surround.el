@@ -70,7 +70,7 @@ Version: 2015-12-08 2023-04-07"
   (remove-hook 'emacs-everywhere-init-hooks #'emacs-everywhere-set-frame-position)
 
   (setq emacs-everywhere-file-dir
-        (expand-file-name "~/orgmode/"))
+        (expand-file-name "~/Documents/emacs-everywhere/"))
 
   ;; Recompute file-patterns using the new directory; the defcustom bakes
   ;; patterns at load time with the old temporary-file-directory default.
