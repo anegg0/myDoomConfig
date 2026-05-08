@@ -249,3 +249,14 @@
 ;; Enable global auto-revert mode to automatically refresh buffers when files change
 (global-auto-revert-mode 1)
 
+;; Suppress diff-hl under ~/orgmode/. The Nextcloud-synced tree has no .git, so
+;; diff-hl's `git diff-index' invocations exit 128 and spam *Messages*.
+(after! diff-hl
+  (defun my/disable-diff-hl-under-orgmode ()
+    "Turn off `diff-hl-mode' for buffers visiting files under ~/orgmode/."
+    (when (and buffer-file-name
+               (string-prefix-p (expand-file-name "~/orgmode/")
+                                (expand-file-name buffer-file-name)))
+      (diff-hl-mode -1)))
+  (add-hook 'find-file-hook #'my/disable-diff-hl-under-orgmode))
+
