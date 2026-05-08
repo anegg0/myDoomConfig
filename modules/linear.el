@@ -85,13 +85,45 @@
       ;; For manual sync, use the original function from linear-emacs
       (linear-emacs-sync-current-heading-to-linear)))
 
-  ;; Run linear-emacs-list-issues before org-todo-list to include Linear issues
-  ;; NOTE: This function now truly returns immediately and the todo list shows right away
+  ;; Run linear-emacs-list-issues before org-todo-list to include Linear issues.
+  ;; A single `M-x my/org-sorted-todo-list' triggers ~6-13 calls to this advice
+  ;; (one per `(todo ...)' block in the custom agenda), so we debounce: only the
+  ;; first call within `my/linear-fetch-debounce-seconds' actually fetches.
+  (defvar my/linear-fetch-debounce-seconds 30
+    "Minimum seconds between Linear fetches triggered by org-todo-list advice.")
+
+  (defvar my/linear-last-fetch-time 0
+    "`float-time' of the most recent Linear fetch we scheduled.")
+
   (defun my/run-linear-emacs-list-issues-before-todo (&rest _)
     "Trigger async Linear issues fetch without blocking org-todo-list.
-The Linear issues will update in the background while the todo list displays."
+The Linear issues will update in the background while the todo list displays.
+If linear.org has unsaved changes, offer to save first; otherwise the
+async refresh hits the \"deferred\" branch and silently no-ops.
+Calls within `my/linear-fetch-debounce-seconds' of the previous fetch are
+collapsed to avoid the multi-block-agenda fan-out."
     (when (and (featurep 'linear-emacs)
-               (fboundp 'linear-emacs-list-issues))
+               (fboundp 'linear-emacs-list-issues)
+               (> (- (float-time) my/linear-last-fetch-time)
+                  my/linear-fetch-debounce-seconds))
+      (setq my/linear-last-fetch-time (float-time))
+      ;; Offer to save a dirty linear.org so the upcoming refresh isn't deferred.
+      ;; Saving also triggers `linear-emacs-enable-org-sync', which pushes any
+      ;; pending edits back to the Linear API — hence the explicit confirm.
+      ;; Nextcloud silently touches the file's mtime in the background; suppress
+      ;; the resulting supersession prompt since the user already consented and
+      ;; the imminent refresh will overwrite the file anyway.
+      (when-let* ((path (and (boundp 'linear-emacs-org-file-path)
+                             linear-emacs-org-file-path))
+                  (buf  (find-buffer-visiting path)))
+        (with-current-buffer buf
+          (when (and (buffer-modified-p)
+                     (yes-or-no-p
+                      (format "%s has unsaved changes; save and push to Linear before refreshing? "
+                              (file-name-nondirectory path))))
+            (cl-letf (((symbol-function 'ask-user-about-supersession-threat)
+                       (lambda (&rest _) nil)))
+              (save-buffer)))))
       (message "Updating Linear issues in background...")
       ;; Run async without blocking - just fire and forget
       (condition-case err
