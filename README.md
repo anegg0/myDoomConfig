@@ -4,7 +4,7 @@ I customized this config mostly around Software Technical Writing, which is my d
 If you like to work with Vim and Orgmode, you might find elements to work with.
 
 Note that it integrates with:
-- Linear.app (you will need to clone https://github.com/anegg0/linear-emacs for that feature to be available)
+- Linear.app — clone https://github.com/anegg0/linear-emacs into `~/dev/linear-emacs/` (the path is hardcoded in `modules/linear.el`)
 - Jethro Kuan's fabulous https://github.com/org-roam/org-roam
 - Alvaro Ramirez's perfect solution for accentuated characters on Emacs/MacOS: https://xenodium.com/an-accentuated-emacs-experiment/ 
 
@@ -37,16 +37,21 @@ Note that it integrates with:
 ## Notable Packages
 
 - `copilot`: GitHub Copilot integration
-- `claudemacs`: Claude AI integration
-- `linear-emacs`: Linear issue tracking
+- `claude-code`: Claude Code integration (yuya373/claude-code-emacs fork)
+- `linear-emacs`: Linear issue tracking (loaded from `~/dev/linear-emacs/`)
 - `eat`: Terminal emulator
 - `evil`: Vim emulation
 
 ## Configuration Files
 
+Load order: `init.el` → `packages.el` → `config.el` → `modules/*.el` → `custom.el`.
+
 - `init.el`: Module declarations and feature toggles
-- `config.el`: Main configuration with keybindings and settings
 - `packages.el`: Package declarations and custom recipes
+- `config.el`: Dispatcher — sets the theme and loads the modules below
+- `custom.el`: Emacs `custom-set-*` storage (do not edit by hand)
+- `modules/`: per-feature configuration, loaded in order from `config.el`
+  - `keybinds.el`, `appearance.el`, `orgmode.el`, `orgroam.el`, `editor.el`, `evil-surround.el`, `projectile.el`, `linear.el`, `ssh.el`
 
 ## Custom Configuration Details
 
@@ -79,7 +84,7 @@ Note that it integrates with:
 - **HTML Hot-reload**: `my/org-hot-reload-toggle` enables auto-export on save with live browser preview
 - **Custom Export Functions**: `my/org-export-pdf-and-open` and `my/org-export-html-and-open` with leader key bindings
 - **Jethro's GTD Capture**: Inbox and slipbox templates with quick capture keybindings (C-c TAB, C-c SPC)
-- **ProtonDrive Integration**: Org directory configured to sync with ProtonDrive cloud storage
+- **Cloud-synced Org directory**: `org-directory` set to `~/Nextcloud/orgmode/` (see `modules/orgmode.el`)
 
 **Custom Functions:**
 - `my/org-md-export-to-markdown-visible-only`: Export visible content to markdown, remove anchor tags and TOC
@@ -90,7 +95,7 @@ Note that it integrates with:
 - `my/org-todo-list-all-by-tag`: Display all TODO states filtered by tag
 
 ### ORGROAM
-- **ProtonDrive Sync**: Database and notes stored in cloud-synced ProtonDrive folder
+- **Cloud-synced notes**: Org-roam database and notes stored under `~/Nextcloud/orgmode/` (see `modules/orgroam.el`)
 - **Custom Capture Templates**: 
   - Quote notes with :quote: filetag
   - CATB project notes in dedicated folder
@@ -235,7 +240,6 @@ All custom keybindings use the leader key (`SPC` in normal mode).
 | Keybinding | Function | Description |
 |------------|----------|-------------|
 | `SPC 6` | `my/magit-submodule-update-init-recursive` | Update git submodules |
-| `SPC 0` | `aidermacs-run` | Run aidermacs |
 
 #### Editor Settings
 | Keybinding | Function | Description |

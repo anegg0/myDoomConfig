@@ -18,7 +18,7 @@
         :desc "jethro/org-capture-slipbox" "<tab>" #'jethro/org-capture-slipbox
         :desc "org-roam-capture" "c" #'org-roam-capture)
   (setq org-roam-db-location (expand-file-name "org-roam.db" doom-cache-dir)
-        org-roam-directory (file-truename "~/Nextcloud/orgmode/")
+        org-roam-directory (file-truename "~/orgmode/")
         ;; Exclude GTD task files: these are managed by linear-emacs/org-agenda,
         ;; not org-roam. Without this, autosync watches linear.org and conflict
         ;; copies, writing back org-id properties and triggering Nextcloud
@@ -86,7 +86,7 @@
            :unnarrowed t)
           ("a" "article" plain "%?"
            :if-new
-           (file+head "articles/${slug}.org" "#+hugo_base_dir: ~/dev/gr0wing-hugo/\n#+HUGO_SECTION: posts\n#+HUGO_CODE_FENCE: nil\n* ${title} :orgmode:\n#+EXPORT_FILE_NAME: ${slug}\n:EXPORT_DATE: %(format-time-string \"%Y-%m-%d\")\n:END:\n#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :article:\n\n")
+           (file+head "articles/${slug}.org" "#+hugo_base_dir: ~/dev/hugo/\n#+HUGO_SECTION: posts\n#+HUGO_CODE_FENCE: nil\n* ${title} :orgmode:\n#+EXPORT_FILE_NAME: ${slug}\n:EXPORT_DATE: %(format-time-string \"%Y-%m-%d\")\n:END:\n#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :article:\n\n")
            :immediate-finish t
            :unnarrowed t)
           ("g" "glossary" plain "%?"

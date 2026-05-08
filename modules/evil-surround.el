@@ -60,8 +60,17 @@ Version: 2015-12-08 2023-04-07"
 (after! emacs-everywhere
   (setq emacs-everywhere-major-mode-function 'markdown-mode)
 
+  ;; Open the popup frame in macOS "Fill" mode — maximized within the visible
+  ;; screen area, but not true fullscreen (menu bar and dock stay visible).
+  (setf (alist-get 'fullscreen emacs-everywhere-frame-parameters) 'maximized)
+
+  ;; Drop the cursor-anchored positioning step from the init hook; it calls
+  ;; `set-frame-position' relative to the mouse and prevents `maximized' from
+  ;; settling correctly on macOS.
+  (remove-hook 'emacs-everywhere-init-hooks #'emacs-everywhere-set-frame-position)
+
   (setq emacs-everywhere-file-dir
-        (expand-file-name "~/Nextcloud/orgmode/emacs-everywhere-msgs/"))
+        (expand-file-name "~/orgmode/"))
 
   ;; Recompute file-patterns using the new directory; the defcustom bakes
   ;; patterns at load time with the old temporary-file-directory default.
@@ -80,6 +89,10 @@ Version: 2015-12-08 2023-04-07"
 
   (add-hook 'emacs-everywhere-init-hooks
             (lambda ()
+              ;; Re-assert macOS "Fill" mode here: emacs-everywhere calls
+              ;; `set-frame-position' after `make-frame', which on the NS port
+              ;; un-maximizes the frame set via `emacs-everywhere-frame-parameters'.
+              (set-frame-parameter nil 'fullscreen 'maximized)
               (visual-line-mode)
               (display-line-numbers-mode -1)
               (centered-cursor-mode))))

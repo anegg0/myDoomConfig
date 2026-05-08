@@ -166,7 +166,7 @@ and disables the table of contents."
       ;; Return the filename
       outfile)))
 
-(setq org-directory "~/Nextcloud/orgmode" )
+(setq org-directory "~/orgmode/" )
 
 (require 'org)
 (after! org
