@@ -18,7 +18,7 @@
         :desc "jethro/org-capture-slipbox" "<tab>" #'jethro/org-capture-slipbox
         :desc "org-roam-capture" "c" #'org-roam-capture)
   (setq org-roam-db-location (expand-file-name "org-roam.db" doom-cache-dir)
-        org-roam-directory (file-truename "~/Nextcloud/orgmode/")
+        org-roam-directory (file-truename "~/orgmode/")
         ;; Exclude GTD task files: these are managed by linear-emacs/org-agenda,
         ;; not org-roam. Without this, autosync watches linear.org and conflict
         ;; copies, writing back org-id properties and triggering Nextcloud
