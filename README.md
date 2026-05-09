@@ -8,6 +8,18 @@ Note that it integrates with:
 - Jethro Kuan's fabulous https://github.com/org-roam/org-roam
 - Alvaro Ramirez's perfect solution for accentuated characters on Emacs/MacOS: https://xenodium.com/an-accentuated-emacs-experiment/ 
 
+## Setup
+
+The config assumes a few user-specific paths exist before Emacs starts:
+
+- **`~/orgmode/`** — root of your org notes. `org-directory`, `org-roam-directory`, and `gtd/linear.org` all live here. If your notes are stored elsewhere (e.g. iCloud, Nextcloud, Dropbox), create a symlink:
+  ```bash
+  ln -s "/path/to/your/org-files" ~/orgmode
+  ```
+- **`~/dev/linear-emacs/`** — clone https://github.com/anegg0/linear-emacs into this exact path (`modules/linear.el` adds it to `load-path` directly).
+- **`~/dev/hugo/`** — only needed if you use the article capture template in `modules/orgroam.el`. Point it at your hugo blog root (symlink or rename).
+- **`~/Documents/emacs-everywhere/`** — drop-buffer location for [emacs-everywhere](https://github.com/tecosaur/emacs-everywhere). Created on first use; ensure `~/Documents/` exists.
+
 ## Key Features
 - **Enhanced Org-mode**: Org-roam integration, custom export templates, Linear.app synchronization
 - **Development Tools**: LSP support (Eglot), Copilot integration, syntax highlighting for multiple languages
@@ -84,7 +96,7 @@ Load order: `init.el` → `packages.el` → `config.el` → `modules/*.el` → `
 - **HTML Hot-reload**: `my/org-hot-reload-toggle` enables auto-export on save with live browser preview
 - **Custom Export Functions**: `my/org-export-pdf-and-open` and `my/org-export-html-and-open` with leader key bindings
 - **Jethro's GTD Capture**: Inbox and slipbox templates with quick capture keybindings (C-c TAB, C-c SPC)
-- **Cloud-synced Org directory**: `org-directory` set to `~/Nextcloud/orgmode/` (see `modules/orgmode.el`)
+- **Cloud-synced Org directory**: `org-directory` set to `~/orgmode/` (typically a symlink to your cloud-synced org folder; see `modules/orgmode.el`)
 
 **Custom Functions:**
 - `my/org-md-export-to-markdown-visible-only`: Export visible content to markdown, remove anchor tags and TOC
@@ -95,7 +107,7 @@ Load order: `init.el` → `packages.el` → `config.el` → `modules/*.el` → `
 - `my/org-todo-list-all-by-tag`: Display all TODO states filtered by tag
 
 ### ORGROAM
-- **Cloud-synced notes**: Org-roam database and notes stored under `~/Nextcloud/orgmode/` (see `modules/orgroam.el`)
+- **Cloud-synced notes**: Org-roam database and notes stored under `~/orgmode/` (typically a symlink to your cloud-synced org folder; see `modules/orgroam.el`)
 - **Custom Capture Templates**: 
   - Quote notes with :quote: filetag
   - CATB project notes in dedicated folder
@@ -115,7 +127,8 @@ Load order: `init.el` → `packages.el` → `config.el` → `modules/*.el` → `
 - **Auth-source API Storage**: `my/linear-load-api-key-from-auth-source` loads API key securely from .authinfo
 - **Single-issue Sync**: `my/linear-sync-single-issue-at-point` updates only the changed issue to minimize API calls
 - **Toggle Auto-sync**: `my/toggle-linear-auto-sync` controls whether Linear updates before todo list display
-- **Buffer-aware Refresh**: Linear refreshes happen through the live `linear.org` buffer; user edits are preserved and the modtime warning cannot occur.
+- **Buffer-aware Refresh**: Linear refreshes go through the live `linear.org` buffer. If the buffer is dirty, `my/run-linear-emacs-list-issues-before-todo` prompts before refreshing — answer `yes` to save (which also pushes pending edits to the API via `linear-emacs-enable-org-sync`); answer `no` and `linear-emacs--update-org-from-issues` defers the refresh rather than overwriting unsaved work. Cloud clients (Nextcloud, iCloud, etc.) that touch the file's mtime in the background would otherwise trigger a second supersession prompt; that prompt is suppressed for this one save since the user already consented.
+- **Debounced Fetches**: `my/org-sorted-todo-list` builds a 6-block agenda (TODO/NEXT/IN-PROGRESS/IN-REVIEW/BACKLOG/BLOCKED), each block dispatching through `org-todo-list` and firing the pre-todo advice. Without debouncing this fans out to ~6-13 parallel Linear fetches per invocation. `my/linear-fetch-debounce-seconds` (default 30) collapses bursts into a single fetch.
 - **Custom Leader Keys**:
   - SPC l s: Sync all Linear issues
   - SPC l t: Toggle auto-sync
@@ -127,7 +140,7 @@ Load order: `init.el` → `packages.el` → `config.el` → `modules/*.el` → `
 - `my/linear-load-api-key-from-auth-source`: Load Linear API key from auth-source
 - `my/linear-sync-single-issue-at-point`: Sync only current issue to Linear API
 - `my/toggle-linear-auto-sync`: Toggle automatic Linear sync before todo list
-- `my/run-linear-emacs-list-issues-before-todo`: Run Linear sync before org-todo-list
+- `my/run-linear-emacs-list-issues-before-todo`: Run Linear sync before org-todo-list (debounced; prompts on dirty `linear.org`)
 - `my/enable-linear-org-sync`: Auto-enable sync when linear.org is opened
 - `my/magit-submodule-update-init-recursive`: Run git submodule update (SPC 6)
 - `my/magit-checkout-advice`: Invalidate projectile cache after git checkout
@@ -162,14 +175,15 @@ All custom functions in this configuration use the `my/` prefix for easy identif
 - **`my/linear-load-api-key-from-auth-source`**: Load Linear API key from auth-source
 - **`my/linear-sync-single-issue-at-point`**: Sync only current issue to Linear API
 - **`my/toggle-linear-auto-sync`**: Toggle automatic Linear sync before todo list
-- **`my/run-linear-emacs-list-issues-before-todo`**: Run Linear sync before org-todo-list
+- **`my/run-linear-emacs-list-issues-before-todo`**: Run Linear sync before org-todo-list (debounced via `my/linear-fetch-debounce-seconds`; prompts to save dirty `linear.org` first)
 - **`my/enable-linear-org-sync`**: Auto-enable sync when linear.org is opened
 
 #### Editor Functions
 - **`my/toggle-accent-menu-buffer`**: Toggle accent menu in current buffer only
 - **`my/smart-project-occur`**: Project-wide occur search with file filtering
 - **`my/drag-n-drop-handler`**: Handle files dropped onto Emacs frame
-- **`my/emacs-everywhere-markdown-filename`**: Generate markdown filename for emacs-everywhere
+- **`my/emacs-everywhere-markdown-filename`**: Generate markdown filename for emacs-everywhere (saved under `~/Documents/emacs-everywhere/`)
+- **`my/disable-diff-hl-under-orgmode`**: Find-file hook that disables `diff-hl-mode` for buffers under `~/orgmode/` (the cloud-synced tree typically isn't a git repo, so diff-hl's `git diff-index` calls would otherwise spam *Messages*)
 
 #### Git/Magit Functions
 - **`my/magit-submodule-update-init-recursive`**: Run git submodule update --init --recursive
