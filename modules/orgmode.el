@@ -166,7 +166,7 @@ and disables the table of contents."
       ;; Return the filename
       outfile)))
 
-(setq org-directory "~/orgmode/" )
+(setq org-directory "~/orgmode" )
 
 (require 'org)
 (after! org
@@ -444,4 +444,34 @@ Displays agenda entries matching ALL criteria (AND logic)."
     (interactive)
     (org-map-entries 'org-archive-subtree "/DONE" 'file))
   )
+
+(after! org-agenda
+  ;; `org-agenda' opens every file in `org-agenda-files' (~300 under main/) via
+  ;; `find-file-noselect' to scan for entries, and leaves them open.  They never
+  ;; belong to a workspace, so they pile up as free/global buffers that bleed
+  ;; across Doom workspaces.  While the agenda is displayed its markers point
+  ;; into these buffers, so we only sweep them when the agenda is dismissed
+  ;; (`org-agenda-exit' already kills them; `org-agenda-quit' does not).  Only
+  ;; free, unmodified, undisplayed Org buffers under `org-directory' are killed,
+  ;; sparing anything you actually have open in a workspace.
+  (defun my/org-sweep-stray-agenda-buffers (&rest _)
+    "Kill free, unmodified, undisplayed Org file buffers under `org-directory'."
+    (interactive)
+    (let ((dir (file-name-as-directory (file-truename (expand-file-name org-directory))))
+          (killed 0))
+      (dolist (buf (buffer-list))
+        (let ((file (buffer-file-name buf)))
+          (when (and file
+                     (eq 'org-mode (buffer-local-value 'major-mode buf))
+                     (string-prefix-p dir (file-truename file))
+                     (not (buffer-modified-p buf))
+                     (not (get-buffer-window buf t))
+                     (or (not (fboundp 'persp-buffer-free-p))
+                         (persp-buffer-free-p buf)))
+            (kill-buffer buf)
+            (setq killed (1+ killed)))))
+      (when (called-interactively-p 'interactive)
+        (message "Swept %d stray org buffer(s)" killed))))
+
+  (advice-add 'org-agenda-quit :after #'my/org-sweep-stray-agenda-buffers))
 

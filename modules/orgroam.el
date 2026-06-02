@@ -86,7 +86,7 @@
            :unnarrowed t)
           ("a" "article" plain "%?"
            :if-new
-           (file+head "articles/${slug}.org" "#+hugo_base_dir: ~/dev/hugo/\n#+HUGO_SECTION: posts\n#+HUGO_CODE_FENCE: nil\n* ${title} :orgmode:\n#+EXPORT_FILE_NAME: ${slug}\n:EXPORT_DATE: %(format-time-string \"%Y-%m-%d\")\n:END:\n#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :article:\n\n")
+           (file+head "articles/${slug}.org" "#+hugo_base_dir: ~/dev/hugo/\n#+HUGO_SECTION: posts\n#+HUGO_CODE_FENCE: nil\n* ${title} :org:\n#+EXPORT_FILE_NAME: ${slug}\n:EXPORT_DATE: %(format-time-string \"%Y-%m-%d\")\n:END:\n#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :article:\n\n")
            :immediate-finish t
            :unnarrowed t)
           ("g" "glossary" plain "%?"
@@ -127,10 +127,10 @@
 
   (defun my/org-roam-find-files-without-id ()
     "Find org files without org-roam ID property and write list to a file.
-  The list will be saved to 'list-of-orgmode-files-without-a-roam-id.org'."
+  The list will be saved to 'list-of-org-files-without-a-roam-id.org'."
     (interactive)
     (let* ((org-dir (expand-file-name org-roam-directory))
-           (output-file (expand-file-name "list-of-orgmode-files-without-a-roam-id.org" org-dir))
+           (output-file (expand-file-name "list-of-org-files-without-a-roam-id.org" org-dir))
            (org-files (directory-files-recursively org-dir "\\.org$"))
            (files-without-id '()))
 
