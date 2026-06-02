@@ -181,24 +181,11 @@
   :config
   (evil-visual-mark-mode))
 
-;; claude-code-emacs — run Claude Code CLI sessions inside Emacs
-;; Autoloads register claude-code-run from claude-code-core, so we hook
-;; into that feature to pull in the rest (ui, mcp, prompt, commands).
-(after! claude-code-core
-  (require 'claude-code)
-  (defadvice! my/claude-code-run-guard (&rest _)
-    :before #'claude-code-run
-    (unless (projectile-project-root)
-      (user-error "Not in a project — open a file inside a git repo first")))
-  ;; Derived mode doesn't inherit vterm-mode's evil state — without this the
-  ;; buffer starts in normal state and evil's echo-area indicator overwrites
-  ;; Claude's bottom toolbar.
-  (set-evil-initial-state! 'claude-code-vterm-mode 'emacs))
-
-(map! :leader
-      :prefix ("A" . "claude-code")
-      "c" #'claude-code-run
-      "t" #'claude-code-transient)
+;; claude-code-ide
+(use-package! claude-code-ide
+  :bind ("C-c C-'" . claude-code-ide-menu) ; Set your favorite keybinding
+  :config
+  (claude-code-ide-emacs-tools-setup)) ; Optionally enable Emacs MCP tools
 
 ;; Keep epdfinfo in a stable location that survives Emacs upgrades
 (after! pdf-info
