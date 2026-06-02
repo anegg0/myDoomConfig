@@ -88,9 +88,9 @@
 (package! undo-fu)
 (package! undo-fu-session)
 (package! eat)
-(package! claude-code
-  :recipe (:host github :repo "yuya373/claude-code-emacs"
-           :files ("*.el")))
 (package! spell-fu)
+(package! dired-preview)
 (package! accent
   :recipe (:host github :repo "eliascotto/accent"))
+(package! claude-code-ide
+  :recipe (:host github :repo "manzaltu/claude-code-ide.el"))
