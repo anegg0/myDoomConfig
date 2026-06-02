@@ -60,14 +60,30 @@ Version: 2015-12-08 2023-04-07"
 (after! emacs-everywhere
   (setq emacs-everywhere-major-mode-function 'markdown-mode)
 
-  ;; Open the popup frame in macOS "Fill" mode — maximized within the visible
-  ;; screen area, but not true fullscreen (menu bar and dock stay visible).
-  (setf (alist-get 'fullscreen emacs-everywhere-frame-parameters) 'maximized)
+  ;; Open the popup as a regular floating frame sized to ~60% of the display
+  ;; and centered manually (see `my/emacs-everywhere-center-frame' below).
+  ;; We deliberately avoid setting `fullscreen' to `maximized' or `fullboth'
+  ;; here: on macOS those trigger the "Fill" rendering animation.
 
   ;; Drop the cursor-anchored positioning step from the init hook; it calls
-  ;; `set-frame-position' relative to the mouse and prevents `maximized' from
-  ;; settling correctly on macOS.
+  ;; `set-frame-position' relative to the mouse, which would fight our
+  ;; centering logic.
   (remove-hook 'emacs-everywhere-init-hooks #'emacs-everywhere-set-frame-position)
+
+  (defun my/emacs-everywhere-center-frame ()
+    "Resize the current frame to ~60% of the display and center it.
+Avoids macOS \"Fill\" rendering by using a regular floating frame
+instead of the `maximized' or `fullboth' fullscreen states."
+    (let* ((frame (selected-frame))
+           (display-w (display-pixel-width))
+           (display-h (display-pixel-height))
+           (target-w (round (* display-w 0.6)))
+           (target-h (round (* display-h 0.6)))
+           (left (/ (- display-w target-w) 2))
+           (top (/ (- display-h target-h) 2)))
+      (set-frame-parameter frame 'fullscreen nil)
+      (set-frame-size frame target-w target-h t)
+      (set-frame-position frame left top)))
 
   (setq emacs-everywhere-file-dir
         (expand-file-name "~/Documents/emacs-everywhere/"))
@@ -89,10 +105,10 @@ Version: 2015-12-08 2023-04-07"
 
   (add-hook 'emacs-everywhere-init-hooks
             (lambda ()
-              ;; Re-assert macOS "Fill" mode here: emacs-everywhere calls
-              ;; `set-frame-position' after `make-frame', which on the NS port
-              ;; un-maximizes the frame set via `emacs-everywhere-frame-parameters'.
-              (set-frame-parameter nil 'fullscreen 'maximized)
+              ;; Center the frame manually instead of re-asserting `maximized'.
+              ;; emacs-everywhere calls `set-frame-position' after `make-frame',
+              ;; so we apply our sizing/positioning here to win the race.
+              (my/emacs-everywhere-center-frame)
               (visual-line-mode)
               (display-line-numbers-mode -1)
               (centered-cursor-mode))))
