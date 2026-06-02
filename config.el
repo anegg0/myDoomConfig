@@ -10,5 +10,6 @@
 (load! "modules/editor")
 (load! "modules/evil-surround")
 (load! "modules/projectile")
+(load! "modules/workspaces")
 (load! "modules/linear")
 (load! "modules/ssh")
