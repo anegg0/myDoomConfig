@@ -14,12 +14,12 @@
     "Advice function to run after checkout."
     (let ((project-root (projectile-project-root)))
       (when project-root
-        ;; Invalidate projectile cache for all projects
+        ;; Invalidate projectile cache for the current project
         (message "Invalidating projectile cache for %s" project-root)
         (projectile-invalidate-cache nil)
 
         ;; Run submodule update only for arbitrum-docs repository
-        (when (string-match-p "~/dev/OCL/arbitrum-docs" (expand-file-name project-root))
+        (when (file-in-directory-p project-root (expand-file-name "~/dev/OCL/arbitrum-docs"))
           (message "Running submodule update for arbitrum-docs repository")
           (my/magit-submodule-update-init-recursive)))))
 
