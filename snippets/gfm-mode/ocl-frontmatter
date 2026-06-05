@@ -1,0 +1,14 @@
+# -*- mode: snippet -*-
+# name: OCL doc frontmatter
+# key: ocl-frontmatter
+# --
+---
+title: '${1:Page title}'
+sidebar_label: '${2:Sidebar label}'
+description: '${3:One-sentence description.}'
+author: ${4:author}
+sme: ${5:$4}
+user_story: As a ${6:role}, I need to ${7:goal}.
+content_type: ${8:get-started}
+---
+$0
