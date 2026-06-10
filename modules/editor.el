@@ -194,14 +194,10 @@
   (unless (file-executable-p pdf-info-epdfinfo-program)
     (pdf-tools-install t t t)))
 
-;; Ensure vterm-module.so is compiled (rebuilt after `doom sync --rebuild')
-(after! vterm
-  (setq vterm-always-compile-module t)
-  (let ((module-file (expand-file-name
-                      (concat "vterm-module" module-file-suffix)
-                      (file-name-directory (locate-library "vterm")))))
-    (unless (file-exists-p module-file)
-      (vterm-module-compile))))
+;; Compile vterm-module.so silently instead of prompting after each `doom sync'.
+;; Must be set BEFORE vterm loads: vterm.el checks this at load time (vterm.el:137),
+;; so an `after! vterm' block runs too late and the prompt still fires.
+(setq vterm-always-compile-module t)
 
 ;; accept completion from copilot and fallback to company
 (use-package! copilot
