@@ -116,7 +116,7 @@
 
        :lang
        ;;agda              ; types of types of types of types...
-       ;; (undo +tree)              ; persistent, smarter undo for your inevitable mistakes
+       (undo +tree)              ; persistent, smarter undo for your inevitable mistakes
        ;;beancount         ; mind the GAAP
        ;;(cc +lsp)         ; C > C++ == 1
        ;;clojure           ; java with a lisp
