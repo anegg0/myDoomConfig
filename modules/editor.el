@@ -187,6 +187,17 @@
   :config
   (claude-code-ide-emacs-tools-setup)) ; Optionally enable Emacs MCP tools
 
+;; treesit-auto: remap to tree-sitter major modes and offer to install missing
+;; grammars on demand. `prompt' asks before any network clone/compile so a
+;; missing-grammar visit no longer dead-ends. Complements Doom's
+;; `(javascript +tree-sitter)' flag, which already handles JS/TS remapping;
+;; this covers the remaining languages and the install path.
+(use-package! treesit-auto
+  :config
+  (setq treesit-auto-install 'prompt)
+  (treesit-auto-add-to-auto-mode-alist 'all)
+  (global-treesit-auto-mode))
+
 ;; Keep epdfinfo in a stable location that survives Emacs upgrades
 (after! pdf-info
   (setq pdf-info-epdfinfo-program
