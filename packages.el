@@ -74,7 +74,7 @@
 (package! dired-narrow)
 (package! centered-cursor-mode)
 (package! treesit-auto)
-(package! exec-path-from-shell)
+(package! exec-path-from-shell :recipe (:branch "main"))
 (package! copilot
   :recipe (:host github :repo "copilot-emacs/copilot.el" :files ("*.el")))
 (package! prettier)
