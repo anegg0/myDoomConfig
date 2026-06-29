@@ -333,12 +333,15 @@ Section headers are collapsible; press <backtab> to cycle visibility."
     (interactive)
     (let* ((remaining-states '("IN-REVIEW" "BACKLOG" "BLOCKED"))
            (state-counts
-            (mapcar (lambda (state)
-                      (length (org-map-entries
-                               (lambda () t)
-                               (concat "/" state)
-                               'agenda)))
-                    remaining-states))
+            (let ((counts (make-hash-table :test #'equal))
+                  (file-name-handler-alist nil))
+              (org-map-entries
+               (lambda ()
+                 (let ((state (org-get-todo-state)))
+                   (when (member state remaining-states)
+                     (puthash state (1+ (gethash state counts 0)) counts))))
+               nil 'agenda)
+              (mapcar (lambda (state) (gethash state counts 0)) remaining-states)))
            (total-remaining (apply #'+ state-counts))
            (per-state (max 1 (ceiling total-remaining (length remaining-states))))
            (org-agenda-custom-commands

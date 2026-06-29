@@ -198,6 +198,27 @@
   (treesit-auto-add-to-auto-mode-alist 'all)
   (global-treesit-auto-mode))
 
+;; `global-treesit-auto-mode' re-checks every grammar's availability (~70
+;; `treesit-ready-p' calls, each a slow dyld search for usually-missing
+;; grammars) on EVERY buffer's major-mode setup.  Opening an org-agenda's
+;; ~300 files made `my/org-sorted-todo-list' hang for minutes.  Grammar
+;; availability is static within a session, so memoize it: ~2.5s -> 0.06s
+;; per file after the first.
+(defvar my/treesit-ready-cache (make-hash-table :test 'equal)
+  "Session cache for `treesit-ready-p' results, keyed on its argument list.")
+
+(define-advice treesit-ready-p (:around (orig &rest args) my/cache-availability)
+  "Memoize `treesit-ready-p'; grammar availability is constant per session."
+  (let ((cached (gethash args my/treesit-ready-cache 'miss)))
+    (if (eq cached 'miss)
+        (puthash args (apply orig args) my/treesit-ready-cache)
+      cached)))
+
+;; A grammar installed mid-session (treesit-auto-install 'prompt) would
+;; otherwise stay cached as unavailable; clear the cache when one installs.
+(advice-add 'treesit-install-language-grammar :after
+            (lambda (&rest _) (clrhash my/treesit-ready-cache)))
+
 ;; Keep epdfinfo in a stable location that survives Emacs upgrades
 (after! pdf-info
   (setq pdf-info-epdfinfo-program
