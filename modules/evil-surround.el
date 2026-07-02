@@ -28,7 +28,7 @@ Version: 2012-07-17 2022-10-03 2023-04-07"
     (if (region-active-p)
         (setq xp1 (region-beginning) xp2 (region-end))
       (setq xp1 (line-beginning-position) xp2 (line-end-position)))
-    (copy-to-register ?1 xp1 xp2)
+    (copy-to-register ?z xp1 xp2)
     (message "Copied to register 1: [%s]." (buffer-substring-no-properties xp1 xp2))))
 
 (defun xah-paste-from-register-1 ()
@@ -45,7 +45,10 @@ Version: 2015-12-08 2023-04-07"
   (interactive)
   (when (region-active-p)
     (delete-region (region-beginning) (region-end)))
-  (insert-register ?1 t))
+  (let ((text (get-register ?z)))
+    (if (stringp text)
+        (insert text)
+      (insert-register ?z t))))
 
 ;; Prevent file-templates from inserting "# Document Title" in emacs-everywhere buffers.
 ;; The advice runs BEFORE +file-templates-check-h (on doom-switch-buffer-hook),
