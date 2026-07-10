@@ -41,63 +41,47 @@
            "%?"
            :if-new (file+head "main/${slug}.org"
                               "#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :\n")
-           :immediate-finish t
            :unnarrowed t)
           ("q" "quote" plain
            "%?"
            :if-new (file+head "main/${slug}.org"
                               "#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :quote:\n")
-           :immediate-finish t
-           :unnarrowed t)
-          ("g" "gtd" plain
-           "%?"
-           :if-new (file+head "gtd/${slug}.org"
-                              "#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :gtd:\n")
-           :immediate-finish t
            :unnarrowed t)
           ("c" "catb" plain
            "%?"
            :if-new (file+head "catb/${slug}.org"
                               "#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :catb:\n")
-           :immediate-finish t
            :unnarrowed t)
           ("f" "fin" plain
            "%?"
            :if-new (file+head "fin/${slug}.org"
                               "#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :fin:\n")
-           :immediate-finish t
            :unnarrowed t)
           ("o" "OCL" plain
            "%?"
            :if-new (file+head "OCL/OCL_${slug}.org"
                               "#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :OCL:e:\n")
-           :immediate-finish t
            :unnarrowed t)
           ("p" "prompts" plain
            "%?"
            :if-new (file+head "prompts/twai_${slug}.org"
                               "#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :twai:e:\n")
-           :immediate-finish t
            :unnarrowed t)
           ("r" "reference" plain "%?"
            :if-new
            (file+head "reference/${slug}.org" "#+title: ${title}\n")
-           :immediate-finish t
            :unnarrowed t)
           ("a" "article" plain "%?"
            :if-new
            (file+head "articles/${slug}.org" "#+hugo_base_dir: ~/dev/hugo/\n#+HUGO_SECTION: posts\n#+HUGO_CODE_FENCE: nil\n* ${title} :org:\n#+EXPORT_FILE_NAME: ${slug}\n:EXPORT_DATE: %(format-time-string \"%Y-%m-%d\")\n:END:\n#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :article:\n\n")
-           :immediate-finish t
            :unnarrowed t)
           ("g" "glossary" plain "%?"
            :if-new
            (file+head "glossary/${slug}.org" "#+title: ${title}\n#+filetags: :glossary:\n")
-           :immediate-finish t
            :unnarrowed t)
           ("w" "w project" plain "%?"
            :if-new
            (file+head "w/${slug}.org" "#+title: ${title}\n#+filetags: :w:\n")
-           :immediate-finish t
            :unnarrowed t)
           ))
 
