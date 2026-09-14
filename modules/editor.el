@@ -114,17 +114,30 @@
       :desc "Toggle accent menu (buffer)"
       "t A" #'my/toggle-accent-menu-buffer)
 
+(defvar projectile-files-with-string-commands)
+
 ;; Project-wide occur function that returns a list of matching buffers:
 (defun my/smart-project-occur (regexp)
-  "Search project files with occur, only opening files that match."
+  "Search project files with occur, only opening files that match.
+The search is case-insensitive."
   (interactive "sRegexp: ")
-  (let* ((project-root (projectile-project-root))
+  ;; Case-insensitive file selection: -i on every search backend.
+  (let* ((projectile-files-with-string-commands
+          '((rg . "rg -lFi --no-heading --color never ")
+            (ag . "ag --literal --nocolor --noheading -i -l ")
+            (ack . "ack --literal --nocolor -i -l ")
+            (git . "git grep -HlIFi ")
+            (grep . "grep -rHlIFi %s .")))
+         (project-root (projectile-project-root))
          (matching-files (projectile-files-with-string regexp project-root))
          (buffers '()))
     (dolist (file matching-files)
       (push (find-file-noselect file) buffers))
     (if buffers
-        (multi-occur buffers regexp)
+        ;; occur-1 uses smart case: search-upper-case must be nil too.
+        (let ((case-fold-search t)
+              (search-upper-case nil))
+          (multi-occur buffers regexp))
       (message "No files found containing: %s" regexp))))
 
 (setq +lsp-backend 'eglot)
