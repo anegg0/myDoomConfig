@@ -177,7 +177,7 @@
 
 ;; Frame transparency
 ;; (set-frame-parameter (selected-frame) 'alpha '(95 95))
-(add-to-list 'default-frame-alist '(alpha 80 80))
+(add-to-list 'default-frame-alist '(alpha 95 95))
 
 ;; Set initial frame size and position
 (setq initial-frame-alist
