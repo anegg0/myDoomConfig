@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=\"$(echo $TOOL_INPUT | grep -o 'packages\\.el' | head -1)\"; if [ -n \"$FILE\" ]; then echo '⚠️ packages.el was modified — run `doom sync` before testing changes'; fi"
+          }
+        ]
+      }
+    ]
+  }
+}
