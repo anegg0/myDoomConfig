@@ -74,6 +74,7 @@
        electric          ; smarter, keyword-based electric-indent
        (undo +tree)      ; persistent, smarter undo for your inevitable mistakes
        ( ibuffer +icons )         ; interactive buffer management
+       tramp             ; remote files at your arthritic fingertips
        vc                ; version-control and emacs, sitting in a tree
 
        :term
