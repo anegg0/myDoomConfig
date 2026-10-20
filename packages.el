@@ -85,8 +85,6 @@
 (package! org-download)
 (package! url)
 (package! org-preview-html)
-(package! undo-fu)
-(package! undo-fu-session)
 (package! eat)
 (package! spell-fu)
 (package! dired-preview)

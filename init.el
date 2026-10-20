@@ -31,7 +31,7 @@
        :ui
        deft              ; notational velocity for emacs
        doom              ; what makes doom look the way it does
-       doom-dashboard    ; a nifty splash screen for emacs
+       dashboard         ; a nifty splash screen for emacs
        ;;doom-quit         ; doom quit-message prompts when you quit emacs
        (emoji +unicode)  ; 🙂
        hl-todo           ; highlight todo/fixme/note/deprecated/hack/review
@@ -39,7 +39,7 @@
        indent-guides     ; highlighted indent columns
        ;;ligatures         ; ligatures and symbols to make your code pretty again
        minimap           ; show a map of the code on the side
-       (modeline +icons)          ; snazzy, atom-inspired modeline, plus api
+       modeline          ; snazzy, atom-inspired modeline, plus api
        nav-flash         ; blink cursor line after big motions
        ;; neotree           ; a project drawer, like nerdtree for vim
        ophints           ; highlight the region an operation acts on
@@ -72,6 +72,7 @@
        :emacs
        (dired +icons)             ; making dired pretty [functional]
        electric          ; smarter, keyword-based electric-indent
+       (undo +tree)      ; persistent, smarter undo for your inevitable mistakes
        ( ibuffer +icons )         ; interactive buffer management
        vc                ; version-control and emacs, sitting in a tree
 
@@ -98,7 +99,7 @@
        (eval +overlay)     ; run code, run (also, repls)
        lookup              ; navigate your code and its documentation
        lsp               ; M-x vscode
-       (magit + forge)            ; a git porcelain for Emacs
+       (magit +forge)    ; a git porcelain for Emacs
        ;;make              ; run make tasks from Emacs
        pass              ; password manager for nerds
        pdf               ; pdf enhancements
@@ -116,7 +117,6 @@
 
        :lang
        ;;agda              ; types of types of types of types...
-       (undo +tree)              ; persistent, smarter undo for your inevitable mistakes
        ;;beancount         ; mind the GAAP
        ;;(cc +lsp)         ; C > C++ == 1
        ;;clojure           ; java with a lisp
@@ -143,7 +143,7 @@
        ;;(haskell +lsp)    ; a language that's lazier than I am
        ;;hy                ; readability of scheme w/ speed of python
        ;;idris             ; a language you can depend on
-       (json +json-navigator)              ; At least it ain't XML
+       json              ; At least it ain't XML
        ;;(java +lsp)       ; the poster child for carpal tunnel syndrome
        (javascript +tree-sitter)       ; all(hope(abandon(ye(who(enter(here))))))
        ;;julia             ; a better, faster MATLAB
@@ -156,7 +156,7 @@
        ;;nim               ; python + lisp at the speed of c
        ;;nix               ; I hereby declare "nix geht mehr!"
        ;;ocaml             ; an objective camel
-       ( org +dragndrop +hugo )                ; organize your plain life in plain text
+       (org +dragndrop)  ; organize your plain life in plain text
        ;;php               ; perl's insecure younger brother
        ;;plantuml          ; diagrams for confusing people more
        ;;purescript        ; javascript, but functional
