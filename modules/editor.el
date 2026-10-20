@@ -197,6 +197,13 @@ The search is case-insensitive."
 ;; claude-code-ide
 (use-package! claude-code-ide
   :bind ("C-c C-'" . claude-code-ide-menu) ; Set your favorite keybinding
+  :init
+  ;; Anti-flicker re-feeds batched escape sequences via a timer; suspect for garbled rows.
+  (setq claude-code-ide-vterm-anti-flicker nil)
+  ;; Height-only window changes (bottom popups) must reach the pty. The reflow
+  ;; filter resizes libvterm but hides the change from Claude Code, which then
+  ;; draws for the old height and leaves stale rows. Upstream #1422 is closed.
+  (setq claude-code-ide-prevent-reflow-glitch nil)
   :config
   (claude-code-ide-emacs-tools-setup)) ; Optionally enable Emacs MCP tools
 
