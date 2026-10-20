@@ -19,7 +19,8 @@
    '(accent async copilot copilot-chat dired-preview elmacro glab org-pdftools
      org-preview-html projectile-git-autofetch undo-fu undo-fu-session))
  '(safe-local-variable-values
-   '((eval add-hook 'after-save-hook 'org-html-export-to-html t t)
+   '((time-stamp-active . t)
+     (eval add-hook 'after-save-hook 'org-html-export-to-html t t)
      (checkdoc-allow-quoting-nil-and-t . t)
      (elisp-lint-indent-specs (describe . 1) (it . 1) (thread-first . 0)
       (cl-flet . 1) (cl-flet* . 1) (org-element-map . defun)
