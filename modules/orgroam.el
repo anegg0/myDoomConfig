@@ -67,6 +67,11 @@
            :if-new (file+head "prompts/twai_${slug}.org"
                               "#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :twai:e:\n")
            :unnarrowed t)
+          ("t" "tomorrow" plain
+           "%?"
+           :if-new (file+head "tmr/tmr_${slug}.org"
+                              "#+title: ${title}\n#+TAGS: :\n#+FILETAGS: :tmr:\n")
+           :unnarrowed t)
           ("r" "reference" plain "%?"
            :if-new
            (file+head "reference/${slug}.org" "#+title: ${title}\n")
