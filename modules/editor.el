@@ -201,6 +201,20 @@ The search is case-insensitive."
   :config
   (claude-code-ide-emacs-tools-setup)) ; Optionally enable Emacs MCP tools
 
+;; claude-code-ide sets `cursor-type' nil so vterm draws the cursor, but
+;; `evil-refresh-cursor' overwrites it on every state change. Make the evil
+;; cursor specs buffer-local; show a box only in `vterm-copy-mode'.
+(defun my/claude-code-cursor ()
+  (setq cursor-type (if (bound-and-true-p vterm-copy-mode) 'box nil)))
+
+(defadvice! my/claude-code-evil-cursor-a ()
+  :after #'claude-code-ide--configure-vterm-buffer
+  (dolist (var '(evil-insert-state-cursor evil-normal-state-cursor
+                 evil-emacs-state-cursor evil-visual-state-cursor
+                 evil-motion-state-cursor))
+    (set (make-local-variable var) #'my/claude-code-cursor))
+  (evil-refresh-cursor))
+
 ;; treesit-auto: remap to tree-sitter major modes and offer to install missing
 ;; grammars on demand. `prompt' asks before any network clone/compile so a
 ;; missing-grammar visit no longer dead-ends. Complements Doom's
@@ -244,6 +258,15 @@ The search is case-insensitive."
 ;; Must be set BEFORE vterm loads: vterm.el checks this at load time (vterm.el:137),
 ;; so an `after! vterm' block runs too late and the prompt still fires.
 (setq vterm-always-compile-module t)
+
+;; Keep terminal rows unwrapped. `global-visual-line-mode' turns visual-line-mode on
+;; from `after-change-major-mode-hook', after vterm-mode set `truncate-lines'. Turning it
+;; off here marks the buffer as set explicitly, so the globalized mode skips it.
+;; Doom sets `word-wrap' to t by default (doom-emacs.el:570), so clear it too.
+(add-hook! 'vterm-mode-hook
+  (visual-line-mode -1)
+  (setq-local truncate-lines t
+              word-wrap nil))
 
 ;; accept completion from copilot and fallback to company
 (use-package! copilot
