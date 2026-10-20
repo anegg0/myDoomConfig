@@ -53,10 +53,6 @@
 ;; (package! emacs-dropbox
 ;;   :recipe (:host github :repo "lorniu/emacs-dropbox" :files ("*.el")))
 
-
-;; lsp tailwindcss
-(package! lsp-tailwindcss :recipe (:host github :repo "merrickluo/lsp-tailwindcss"))
-
 ;; org-roam
 (package! org-roam
   :recipe (:host github :repo "org-roam/org-roam" :branch "main"))

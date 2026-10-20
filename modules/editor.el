@@ -140,8 +140,6 @@ The search is case-insensitive."
           (multi-occur buffers regexp))
       (message "No files found containing: %s" regexp))))
 
-(setq +lsp-backend 'eglot)
-
 ;; Show Eglot status in modeline
 (setq eglot-report-progress t)
 
