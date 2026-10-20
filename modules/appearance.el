@@ -14,8 +14,6 @@
 ;; Braille spinner glyphs fall back to Apple Braille, 1px wider than the cell.
 (add-to-list 'face-font-rescale-alist '("Apple Braille" . 0.9))
 
-;; Frame transparency
-(add-to-list 'default-frame-alist '(alpha 95 95))
 
 ;; Set initial frame size and position
 (setq initial-frame-alist
