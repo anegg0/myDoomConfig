@@ -18,8 +18,7 @@ The config assumes a few user-specific paths exist before Emacs starts:
   ```
 - **`~/dev/linear-emacs/`** — clone https://github.com/anegg0/linear-emacs into this exact path (`modules/linear.el` adds it to `load-path` directly).
 - **`~/dev/hugo/`** — only needed if you use the article capture template in `modules/orgroam.el`. Point it at your hugo blog root (symlink or rename).
-- **`~/Documents/emacs-everywhere/`** — drop-buffer location for [emacs-everywhere](https://github.com/tecosaur/emacs-everywhere). Created on first use; ensure `~/Documents/` exists.
-
+- **`~/Documents/emacs-everywhere/`** — drop-buffer location for [emacs-everywhere](https://github.com/tecosaur/emacs-everywhere). Created on first use; ensure `~/Documexisti
 ## Key Features
 - **Enhanced Org-mode**: Org-roam integration, custom export templates, Linear.app synchronization
 - **Development Tools**: LSP support (Eglot), Copilot integration, syntax highlighting for multiple languages
