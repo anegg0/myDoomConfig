@@ -88,3 +88,4 @@
   :recipe (:host github :repo "eliascotto/accent"))
 (package! claude-code-ide
   :recipe (:host github :repo "manzaltu/claude-code-ide.el"))
+(package! eslint-rc)
