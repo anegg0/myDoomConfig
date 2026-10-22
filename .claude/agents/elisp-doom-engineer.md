@@ -79,12 +79,11 @@ A daemon is often reachable with `emacsclient -e`. A blocked daemon freezes the 
 
 ## Rules
 
-1. **Check package source before config changes** — use `mcp__emacs__describeSymbol` / `mcp__emacs__getDefinition` to verify symbols exist.
+1. **Check package source before config changes** — read the source under `~/.config/emacs/.local/straight/repos/`, and confirm symbols exist in the live daemon with `timeout 10 emacsclient -e '(list (fboundp (quote SYM)) (boundp (quote SYM)))'`.
 2. **Use `after!` for package config** — never bare `setq` for variables that load later.
 3. **Use `map!` for keybindings** — not `define-key` / `global-set-key`.
 4. **New packages go in `packages.el`; feature config goes in the matching `modules/*.el`.**
-5. **Consult Emacs MCP tools** (describeSymbol, getDefinition, getDiagnostics, getOpenBuffers) to verify before writing.
-6. **Check for Doom built-in modules first** — before adding a package manually, check if `init.el` already provides it.
+5. **Check for Doom built-in modules first** — before adding a package manually, check if `init.el` already provides it.
 
 ## Key Integrations
 
