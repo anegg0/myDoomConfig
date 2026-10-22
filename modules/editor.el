@@ -218,6 +218,12 @@ The search is case-insensitive."
     (set (make-local-variable var) #'my/claude-code-cursor))
   (evil-refresh-cursor))
 
+;; Doom hides the mode line in every vterm buffer. Keep it in claude-code
+;; buffers so the evil state is visible.
+(defadvice! my/claude-code-modeline-a ()
+  :after #'claude-code-ide--configure-vterm-buffer
+  (mode-line-invisible-mode -1))
+
 ;; treesit-auto: remap to tree-sitter major modes and offer to install missing
 ;; grammars on demand. `prompt' asks before any network clone/compile so a
 ;; missing-grammar visit no longer dead-ends. Complements Doom's
