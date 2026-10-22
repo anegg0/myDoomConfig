@@ -203,9 +203,12 @@ The search is case-insensitive."
 
 ;; claude-code-ide sets `cursor-type' nil so vterm draws the cursor, but
 ;; `evil-refresh-cursor' overwrites it on every state change. Make the evil
-;; cursor specs buffer-local; show a box only in `vterm-copy-mode'.
+;; cursor specs buffer-local; hide it in insert state only, so normal state
+;; shows a box.
 (defun my/claude-code-cursor ()
-  (setq cursor-type (if (bound-and-true-p vterm-copy-mode) 'box nil)))
+  (setq cursor-type (if (or (bound-and-true-p vterm-copy-mode)
+                            (not (eq evil-state 'insert)))
+                        'box nil)))
 
 (defadvice! my/claude-code-evil-cursor-a ()
   :after #'claude-code-ide--configure-vterm-buffer

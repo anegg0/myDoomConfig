@@ -16,8 +16,9 @@
       (package-recipe-mode))
      (flycheck-disabled-checkers proselint textlint)))
  '(package-selected-packages
-   '(accent async copilot copilot-chat dired-preview elmacro glab org-pdftools
-     org-preview-html projectile-git-autofetch undo-fu undo-fu-session))
+   '(accent async copilot copilot-chat dired-preview elmacro eslint-rc glab
+     org-pdftools org-preview-html projectile-git-autofetch undo-fu
+     undo-fu-session))
  '(safe-local-variable-values
    '((time-stamp-active . t)
      (eval add-hook 'after-save-hook 'org-html-export-to-html t t)
