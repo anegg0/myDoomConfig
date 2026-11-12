@@ -90,6 +90,7 @@ instead of the `maximized' or `fullboth' fullscreen states."
 
   (setq emacs-everywhere-file-dir
         (expand-file-name "~/Documents/emacs-everywhere/"))
+  (make-directory emacs-everywhere-file-dir t)
 
   ;; Recompute file-patterns using the new directory; the defcustom bakes
   ;; patterns at load time with the old temporary-file-directory default.
