@@ -18,7 +18,11 @@ The config assumes a few user-specific paths exist before Emacs starts:
   ```
 - **`~/dev/linear-emacs/`** — clone https://github.com/anegg0/linear-emacs into this exact path (`modules/linear.el` adds it to `load-path` directly).
 - **`~/dev/hugo/`** — only needed if you use the article capture template in `modules/orgroam.el`. Point it at your hugo blog root (symlink or rename).
-- **`~/Documents/emacs-everywhere/`** — drop-buffer location for [emacs-everywhere](https://github.com/tecosaur/emacs-everywhere). Created on first use; ensure `~/Documexisti
+- **`~/Documents/emacs-everywhere/`** — drop-buffer location for [emacs-everywhere](https://github.com/tecosaur/emacs-everywhere). Created on first use; ensure `~/Documents/` exists.
+  - Linux hotkey: a GNOME custom shortcut runs `emacsclient --eval '(emacs-everywhere)'` on Ctrl+Shift+Enter. Set it with `gsettings` or in Settings > Keyboard > Custom Shortcuts.
+  - Use an Xorg session ("Pop", not "Pop on Wayland"). The package has no GNOME Wayland support: it needs `xdotool`, `xclip`, `xprop` and `xwininfo`.
+  - The daemon needs `DISPLAY`. `~/.config/systemd/user/emacs.service` starts it with `graphical-session.target`, after GNOME exports the display.
+
 ## Key Features
 - **Enhanced Org-mode**: Org-roam integration, custom export templates, Linear.app synchronization
 - **Development Tools**: LSP support (Eglot), Copilot integration, syntax highlighting for multiple languages
